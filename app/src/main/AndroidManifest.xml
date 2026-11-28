@@ -15,6 +15,10 @@
         android:label="Game Boost V5"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        
+        <service
+    android:name=".FloatingPanelService"
+    android:exported="false" />
 
         <activity
             android:name=".MainActivity"
