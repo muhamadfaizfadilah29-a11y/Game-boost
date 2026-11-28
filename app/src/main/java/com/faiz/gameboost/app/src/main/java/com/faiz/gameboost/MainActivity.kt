@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.ui.graphics.asImageBitmap
 import android.provider.Settings
 import android.net.Uri
+import android.content.Intent
 
 private val Bg = Color(0xFF07080C)
 private val Panel = Color(0xFF141720)
@@ -38,6 +39,9 @@ private val White = Color(0xFFF5F5F7)
 private val Grey = Color(0xFF9298A6)
 
 class MainActivity : ComponentActivity() {
+
+    private val overlayRequestCode = 1001
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -50,6 +54,38 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             GameBoostV5()
+        }
+
+        if (Settings.canDrawOverlays(this)) {
+            startFloatingPanel()
+        } else {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName")
+            )
+            startActivityForResult(intent, overlayRequestCode)
+        }
+    }
+
+    private fun startFloatingPanel() {
+        if (Settings.canDrawOverlays(this)) {
+            startService(
+                Intent(this, FloatingPanelService::class.java)
+            )
+        }
+    }
+
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == overlayRequestCode) {
+            if (Settings.canDrawOverlays(this)) {
+                startFloatingPanel()
+            }
         }
     }
 }
@@ -87,7 +123,7 @@ fun GameBoostV5() {
                             fadeOut(tween(150))
                     },
                     label = "V5Pages"
-                ) { current ->
+                ) { currentn ->
                     when (current) {
                         0 -> V5Home()
                         1 -> V5GameSpace()
