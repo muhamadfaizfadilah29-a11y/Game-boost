@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.*
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.ui.graphics.asImageBitmap
+import android.provider.Settings
+import android.net.Uri
 
 private val Bg = Color(0xFF07080C)
 private val Panel = Color(0xFF141720)
