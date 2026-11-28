@@ -123,7 +123,7 @@ fun GameBoostV5() {
                             fadeOut(tween(150))
                     },
                     label = "V5Pages"
-                ) { currentn ->
+                ) { current ->
                     when (current) {
                         0 -> V5Home()
                         1 -> V5GameSpace()
