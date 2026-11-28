@@ -1,4 +1,8 @@
+
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <queries>
         <intent>
@@ -9,12 +13,13 @@
 
     <application
         android:allowBackup="true"
-        android:label="Game Boost"
+        android:label="Game Boost V5"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:supportsRtl="true">
 
         <activity
             android:name=".MainActivity"
+            android:screenOrientation="landscape"
             android:exported="true">
 
             <intent-filter>
@@ -23,5 +28,6 @@
             </intent-filter>
 
         </activity>
+
     </application>
 </manifest>
