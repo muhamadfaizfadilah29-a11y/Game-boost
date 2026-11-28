@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GameBoostV5() {
     var page by remember { mutableIntStateOf(0) }
+    var panelOpen by remember { mutableStateOf(false) }
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -93,11 +94,103 @@ fun GameBoostV5() {
                         else -> V5Settings()
                     }
                 }
+
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(18.dp),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    if (panelOpen) {
+                        Column(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Panel)
+                                .border(
+                                    1.dp,
+                                    Red.copy(alpha = 0.7f),
+                                    RoundedCornerShape(18.dp)
+                                )
+                                .padding(12.dp),
+                            verticalArrangement =
+                                Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                "GAMING PANEL",
+                                color = Red,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black
+                            )
+
+                            Button(
+                                onClick = {
+                                    page = 1
+                                    panelOpen = false
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Panel2
+                                )
+                            ) {
+                                Icon(
+                                    Icons.Default.SportsEsports,
+                                    null
+                                )
+                                Text(" GAME SPACE")
+                            }
+
+                            Button(
+                                onClick = {
+                                    page = 2
+                                    panelOpen = false
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Panel2
+                                )
+                            ) {
+                                Icon(Icons.Default.Speed, null)
+                                Text(" PERFORMANCE")
+                            }
+
+                            Button(
+                                onClick = {
+                                    page = 3
+                                    panelOpen = false
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Panel2
+                                )
+                            ) {
+                                Icon(
+                                    Icons.Default.AutoAwesome,
+                                    null
+                                )
+                                Text(" MAGIC STUDIO")
+                            }
+                        }
+
+                        Spacer(Modifier.height(10.dp))
+                    }
+
+                    FloatingActionButton(
+                        onClick = {
+                            panelOpen = !panelOpen
+                        },
+                        containerColor = Red,
+                        contentColor = White
+                    ) {
+                        Icon(
+                            if (panelOpen)
+                                Icons.Default.Close
+                            else
+                                Icons.Default.SportsEsports,
+                            contentDescription = "Gaming Panel"
+                        )
+                    }
+                }
             }
         }
     }
 }
-
 
 @Composable
 fun V5Sidebar(
@@ -949,4 +1042,203 @@ fun V5MagicStudio() {
             }
         }
     }
+}
+
+
+@Composable
+fun V5Settings() {
+    var keepScreenOn by remember { mutableStateOf(true) }
+    var showGameInfo by remember { mutableStateOf(true) }
+    var confirmLaunch by remember { mutableStateOf(false) }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Bg)
+            .padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text(
+            "SYSTEM SETTINGS",
+            color = White,
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Black
+        )
+
+        Text(
+            "CUSTOMIZE YOUR GAME BOOST",
+            color = Red,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        V5SettingSwitch(
+            "Keep Screen Awake",
+            "Mencegah layar mati saat aplikasi terbuka",
+            keepScreenOn
+        ) {
+            keepScreenOn = it
+        }
+
+        V5SettingSwitch(
+            "Show Game Information",
+            "Menampilkan informasi aplikasi di Game Space",
+            showGameInfo
+        ) {
+            showGameInfo = it
+        }
+
+        V5SettingSwitch(
+            "Launch Confirmation",
+            "Konfirmasi sebelum membuka aplikasi game",
+            confirmLaunch
+        ) {
+            confirmLaunch = it
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            "ABOUT",
+            color = White,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(Panel)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                "GAME BOOST V5",
+                color = Red,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Black
+            )
+
+            Text(
+                "Ultimate Gaming Control Center",
+                color = White,
+                fontSize = 12.sp
+            )
+
+            Text(
+                "Version 5.0",
+                color = Grey,
+                fontSize = 10.sp
+            )
+
+            Text(
+                "Aplikasi ini menyediakan pemantauan perangkat dan pintasan gaming. Hasil performa game tetap bergantung pada perangkat dan sistem Android.",
+                color = Grey,
+                fontSize = 10.sp
+            )
+        }
+    }
+
+    val activity = contextActivity()
+
+LaunchedEffect(keepScreenOn) {
+    activity?.window?.let { window ->
+        if (keepScreenOn) {
+            window.addFlags(
+                android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            )
+        } else {
+            window.clearFlags(
+                android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            )
+        }
+    }
+}
+
+@Composable
+fun contextActivity(): android.app.Activity? {
+    val context = LocalContext.current
+    var current = context
+
+    while (current is android.content.ContextWrapper) {
+        if (current is android.app.Activity) return current
+        current = current.baseContext
+    }
+
+    return current as? android.app.Activity
+}
+
+@Composable
+fun V5SettingSwitch(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Panel)
+            .padding(15.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                color = White,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.height(4.dp))
+
+            Text(
+                description,
+                color = Grey,
+                fontSize = 10.sp
+            )
+        }
+
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = White,
+                checkedTrackColor = Red
+            )
+        )
+    }
+}
+
+fun loadV5Games(
+    context: android.content.Context
+): List<V5Game> {
+    val packageManager = context.packageManager
+
+    val launcherIntent = android.content.Intent(
+        android.content.Intent.ACTION_MAIN
+    ).addCategory(
+        android.content.Intent.CATEGORY_LAUNCHER
+    )
+
+    return packageManager
+        .queryIntentActivities(launcherIntent, 0)
+        .mapNotNull { result ->
+            val appInfo = result.activityInfo
+            val packageName = appInfo.packageName
+
+            if (packageName == context.packageName) {
+                null
+            } else {
+                V5Game(
+                    name = result.loadLabel(packageManager).toString(),
+                    packageName = packageName,
+                    icon = result.loadIcon(packageManager)
+                )
+            }
+        }
+        .distinctBy { it.packageName }
+        .sortedBy { it.name.lowercase() }
 }
